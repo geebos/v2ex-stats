@@ -69,6 +69,12 @@ describe('年度总结视觉改版的功能回归', () => {
     const image = container.querySelector('img');
     expect(image?.getAttribute('src')).toBe(data.avatarUrl);
     expect(image?.getAttribute('alt')).toBe(`${data.username} 的头像`);
+    expect(Array.from(image!.parentElement!.nextElementSibling!.children).map(element => element.textContent)).toEqual([
+      `@${data.username}`,
+      '感谢你陪伴 V2EX 又一年',
+      '2025',
+      '年度总结',
+    ]);
     await act(async () => image?.dispatchEvent(new Event('error')));
     expect(container.querySelector('img')).toBeNull();
     expect(container.textContent).toContain('V');
