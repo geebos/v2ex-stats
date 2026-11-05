@@ -1,4 +1,4 @@
-import { createElement, useEffect, useState } from 'react';
+import { createElement, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import styled from 'styled-components';
 import { FaTimes } from 'react-icons/fa';
@@ -11,32 +11,48 @@ const ModalOverlay = styled.div<{ $isOpen: boolean }>`
   left: 0;
   right: 0;
   bottom: 0;
-  background: rgba(0, 0, 0, 0.7);
+  background: rgba(20, 19, 17, 0.84);
   z-index: 999999;
   display: ${props => props.$isOpen ? 'flex' : 'none'};
+  flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: 20px;
+  gap: 18px;
+  padding: 56px 16px 20px;
+  box-sizing: border-box;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Microsoft YaHei', sans-serif;
 `;
 
 const ModalContent = styled.div`
   position: relative;
-  width: min(720px, 92vw, calc(86vh / 0.75));
+  width: min(720px, 100%, calc((100vh - 148px) * 4 / 3));
+  width: min(720px, 100%, calc((100dvh - 148px) * 4 / 3));
   aspect-ratio: 4 / 3;
-  background: white;
-  border-radius: 20px;
+  flex-shrink: 0;
+  background: #fcfaf5;
+  border: 1px solid rgba(221, 199, 161, 0.22);
+  border-radius: 24px;
   overflow: hidden;
-  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+  box-sizing: border-box;
+  box-shadow: 0 28px 80px rgba(0, 0, 0, 0.35);
+
+  @media (max-width: 540px) and (min-height: 480px) {
+    width: 100%;
+    height: min(620px, calc(100vh - 148px));
+    height: min(620px, calc(100dvh - 148px));
+    aspect-ratio: auto;
+    border-radius: 20px;
+  }
 `;
 
 const CloseButton = styled.button`
   position: absolute;
-  top: 20px;
-  right: 20px;
+  top: 12px;
+  right: 16px;
   width: 36px;
   height: 36px;
-  border: none;
-  background: rgba(255, 255, 255, 0.18);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.08);
   color: white;
   border-radius: 50%;
   cursor: pointer;
@@ -47,16 +63,19 @@ const CloseButton = styled.button`
   transition: background 0.2s;
 
   &:hover {
-    background: rgba(255, 255, 255, 0.32);
+    background: rgba(255, 255, 255, 0.18);
+  }
+
+  &:focus-visible {
+    outline: 2px solid #e0b66b;
+    outline-offset: 3px;
   }
 `;
 
 // 遮罩层上的控制按钮容器（幻灯片通过 portal 渲染进来，不遮挡幻灯片内容）
 const ControlsHost = styled.div`
-  position: absolute;
-  bottom: 24px;
-  left: 50%;
-  transform: translateX(-50%);
+  position: relative;
+  flex-shrink: 0;
   z-index: 5;
 `;
 
@@ -75,7 +94,7 @@ function AnnualSummaryModal({ data, isOpen, onClose }: AnnualSummaryModalProps) 
 
   return (
     <ModalOverlay $isOpen={isOpen}>
-      <CloseButton onClick={onClose}>
+      <CloseButton onClick={onClose} aria-label="关闭年度总结" title="关闭年度总结">
         <FaTimes size={16} />
       </CloseButton>
       <ModalContent>

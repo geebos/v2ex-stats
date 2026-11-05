@@ -20,7 +20,8 @@ import type { IconType } from 'react-icons';
 import { toPng } from 'html-to-image';
 import type { AnnualSummaryData, Title } from '@/types/summary';
 import { getIsDarkMode } from '@/service/utils';
-import { THEME_GRADIENT, THEME_LIGHT_RGB, THEME_DARK_RGB } from './theme';
+const THEME_DARK_RGB = '121, 96, 57';
+const REPORT_BACKGROUND = { light: '#fcfaf5', dark: '#201f1c' };
 
 // ==================== 成就（称号）展示配置 ====================
 
@@ -77,21 +78,20 @@ const popIn = keyframes`
 const SlidesContainer = styled.div<{ $isDarkMode: boolean }>`
   width: 100%;
   height: 100%;
-  background: ${props => props.$isDarkMode
-    ? 'linear-gradient(160deg, #2b1e12 0%, #241a10 55%, #3a2a16 100%)'
-    : 'linear-gradient(160deg, #fdf6ec 0%, #ffffff 55%, #fdf3e0 100%)'};
+  --paper: ${props => props.$isDarkMode ? REPORT_BACKGROUND.dark : REPORT_BACKGROUND.light};
+  --ink: ${props => props.$isDarkMode ? '#f3ebde' : '#302c27'};
+  --muted: ${props => props.$isDarkMode ? '#baac96' : '#7b6c59'};
+  --gold: ${props => props.$isDarkMode ? '#dfb46d' : '#a56d26'};
+  --border: ${props => props.$isDarkMode ? '#514838' : '#e3d8c7'};
+  --card: ${props => props.$isDarkMode ? '#292722' : '#fffdf9'};
+  --primary: ${props => props.$isDarkMode ? '#393022' : '#f2e7d4'};
+  background: var(--paper);
+  color: var(--ink);
+  @media (prefers-reduced-motion: reduce) {
+    &, & * { animation: none !important; transition: none !important; }
+  }
   overflow: hidden;
   position: relative;
-`;
-
-const Orb = styled.div<{ $size: number; $color: string; $isDarkMode: boolean }>`
-  position: absolute;
-  width: ${props => props.$size}px;
-  height: ${props => props.$size}px;
-  border-radius: 50%;
-  background: radial-gradient(circle, ${props => props.$color} 0%, transparent 70%);
-  opacity: ${props => props.$isDarkMode ? 1 : 0.8};
-  pointer-events: none;
 `;
 
 const SlideWrapper = styled.div<{ $currentIndex: number; $totalSlides: number }>`
@@ -108,20 +108,60 @@ const Slide = styled.div<{ $totalSlides: number }>`
   flex-shrink: 0;
   overflow-y: auto;
   position: relative;
+  container-type: inline-size;
+  background: radial-gradient(ellipse at 95% 0%, #ba7d2c12, transparent 60%), var(--paper);
 `;
 
 const SlideContent = styled.div`
-  height: 100%;
+  min-height: 100%;
+  box-sizing: border-box;
+  padding: 24px 32px 20px;
   display: flex;
   flex-direction: column;
-  align-items: center;
-  text-align: center;
+  align-items: stretch;
+  text-align: left;
+  @container (max-width: 480px) { padding: 20px 16px 16px; }
+`;
+
+const BrandHeader = styled.div`
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  flex-shrink: 0;
+  color: var(--muted);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+`;
+
+const BrandFooter = styled(BrandHeader)`
+  margin-top: auto;
+  padding-top: 16px;
+  border-top: 1px solid var(--border);
+  font-weight: 500;
+`;
+
+const SectionIntro = styled.p`
+  margin: 0 0 20px;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.7;
+`;
+
+const StatsGrid = styled.div`
+  display: grid;
+  grid-template-columns: 1.3fr 1fr;
+  gap: 12px;
+  &:has(> :nth-child(3)) { grid-template-columns: 1.3fr 1fr 1fr; }
+  @container (max-width: 480px) {
+    &, &:has(> :nth-child(3)) { grid-template-columns: 1fr; }
+  }
 `;
 
 const SlideTitle = styled.div<{ $active: boolean }>`
   flex-shrink: 0;
-  margin-top: 36px;
-  margin-bottom: 20px;
+  margin-top: 28px;
+  margin-bottom: 10px;
   display: flex;
   align-items: center;
   gap: 12px;
@@ -135,17 +175,17 @@ const SectionIcon = styled.div`
   display: flex;
   align-items: center;
   justify-content: center;
-  color: #fff;
+  color: var(--gold);
   font-size: 15px;
-  background: ${THEME_GRADIENT};
-  box-shadow: 0 4px 10px rgba(${THEME_LIGHT_RGB}, 0.35);
+  background: var(--primary);
+  border: 1px solid var(--border);
 `;
 
 const Subtitle = styled.h2<{ $isDarkMode: boolean }>`
   font-size: 20px;
   font-weight: 700;
   margin: 0;
-  color: ${props => props.$isDarkMode ? '#fff' : '#3d3228'};
+  color: var(--ink);
 `;
 
 const SlideBody = styled.div`
@@ -153,37 +193,47 @@ const SlideBody = styled.div`
   display: flex;
   flex-direction: column;
   justify-content: center;
-  align-items: center;
-  margin-bottom: 20px;
+  align-items: stretch;
+  min-width: 0;
+  padding: 8px 0 24px;
 `;
 
 // ==================== 数据统计 ====================
 
 const StatGroup = styled.div<{ $active: boolean; $delay: number }>`
+  container-type: inline-size;
   display: flex;
   flex-direction: column;
-  align-items: center;
-  margin: 10px 0;
+  align-items: flex-start;
+  min-width: 0;
+  padding: 24px 16px;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: var(--card);
+  &:first-child { background: var(--primary); }
+  @container (max-width: 480px) { padding: 18px; }
   ${props => props.$active && css`
     animation: ${fadeInUp} 0.55s ease ${props.$delay}ms both;
   `}
 `;
 
-const StatNumber = styled.div`
-  font-size: 46px;
-  font-weight: 800;
-  line-height: 1.1;
-  margin-bottom: 6px;
-  background: ${THEME_GRADIENT};
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
-  color: transparent;
+const StatNumber = styled.div<{ $characters: number }>`
+  font-size: 32px;
+  font-size: min(40px, ${props => 150 / props.$characters}cqi);
+  font-weight: 750;
+  line-height: 1.15;
+  letter-spacing: -1px;
+  margin-bottom: 8px;
+  color: var(--gold);
+  white-space: nowrap;
+  max-width: 100%;
+  ${StatGroup}:first-child & { font-size: min(48px, ${props => 150 / props.$characters}cqi); }
 `;
 
 const StatLabel = styled.div<{ $isDarkMode: boolean; $active?: boolean; $delay?: number }>`
   font-size: 14px;
-  color: ${props => props.$isDarkMode ? '#b3a48f' : '#8f8170'};
+  color: var(--muted);
+  line-height: 1.5;
   ${props => props.$active && css`
     animation: ${fadeInUp} 0.5s ease ${props.$delay ?? 0}ms both;
   `}
@@ -192,15 +242,12 @@ const StatLabel = styled.div<{ $isDarkMode: boolean; $active?: boolean; $delay?:
 // ==================== 封面 ====================
 
 const CoverYear = styled.div<{ $active: boolean }>`
-  font-size: 72px;
-  font-weight: 900;
+  font-size: clamp(64px, 14cqi, 96px);
+  font-weight: 800;
+  letter-spacing: -5px;
   line-height: 1;
-  margin-bottom: 6px;
-  background: ${THEME_GRADIENT};
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
-  color: transparent;
+  margin: 16px 0 8px;
+  color: var(--gold);
   ${props => props.$active && css`animation: ${fadeInUp} 0.6s ease 0.05s both;`}
 `;
 
@@ -208,35 +255,53 @@ const CoverTitle = styled.h1<{ $isDarkMode: boolean; $active: boolean }>`
   font-size: 26px;
   font-weight: 700;
   margin: 0 0 20px 0;
-  color: ${props => props.$isDarkMode ? '#fff' : '#3d3228'};
+  color: var(--ink);
   ${props => props.$active && css`animation: ${fadeInUp} 0.6s ease 0.2s both;`}
 `;
 
 const CoverUser = styled.div<{ $isDarkMode: boolean; $active: boolean }>`
   font-size: 16px;
   font-weight: 600;
-  color: ${props => props.$isDarkMode ? '#cfc0a8' : '#666'};
-  margin-bottom: 8px;
+  color: var(--muted);
+  border: 1px solid var(--border);
+  border-radius: 24px;
+  padding: 8px 16px;
+  width: fit-content;
+  max-width: 100%;
+  box-sizing: border-box;
+  overflow-wrap: anywhere;
+  margin-bottom: 12px;
   ${props => props.$active && css`animation: ${fadeInUp} 0.6s ease 0.35s both;`}
 `;
 
 const Tagline = styled.div<{ $isDarkMode: boolean; $active: boolean }>`
   font-size: 13px;
-  color: ${props => props.$isDarkMode ? '#9f907a' : '#a0937f'};
+  color: var(--muted);
+  line-height: 1.7;
   ${props => props.$active && css`animation: ${fadeInUp} 0.6s ease 0.5s both;`}
 `;
 
-const FloatingEmoji = styled.span<{ $isDarkMode: boolean }>`
-  position: absolute;
-  font-size: 26px;
-  opacity: ${props => props.$isDarkMode ? 0.45 : 0.3};
-  pointer-events: none;
-  animation: float 4s ease-in-out infinite;
+const CoverLayout = styled(SlideBody)`
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 32px;
+  > div { min-width: 0; }
+`;
 
-  @keyframes float {
-    0%, 100% { transform: translateY(0); }
-    50% { transform: translateY(-8px); }
-  }
+const CoverDecoration = styled.span`
+  width: 140px;
+  height: 140px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--gold);
+  border-radius: 50%;
+  box-shadow: 0 0 0 18px #ba7d2c0a, 0 0 0 36px #ba7d2c05;
+  color: var(--gold);
+  font-family: Georgia, serif;
+  font-size: 64px;
+  @container (max-width: 520px) { display: none; }
 `;
 
 // ==================== 成就章（统计页底部） ====================
@@ -244,10 +309,9 @@ const FloatingEmoji = styled.span<{ $isDarkMode: boolean }>`
 const SlideTitlesContainer = styled.div`
   display: flex;
   flex-wrap: wrap;
-  justify-content: center;
+  justify-content: flex-start;
   gap: 8px;
-  margin-top: 16px;
-  max-width: 340px;
+  margin-top: 20px;
 `;
 
 const AchievementChip = styled.span<{ $tier: number; $active: boolean; $delay: number }>`
@@ -258,10 +322,12 @@ const AchievementChip = styled.span<{ $tier: number; $active: boolean; $delay: n
   border-radius: 20px;
   font-size: 12px;
   font-weight: 600;
-  color: #fff;
-  background: ${props => TIER_CONFIG[props.$tier - 1].gradient};
-  box-shadow: 0 2px 8px ${props => TIER_CONFIG[props.$tier - 1].glow};
-  white-space: nowrap;
+  color: var(--ink);
+  background: var(--primary);
+  border: 1px solid ${props => TIER_CONFIG[props.$tier - 1].glow};
+  max-width: 100%;
+  box-sizing: border-box;
+  overflow-wrap: anywhere;
   ${props => props.$active && css`
     animation: ${popIn} 0.45s ease ${props.$delay}ms both;
   `}
@@ -269,21 +335,16 @@ const AchievementChip = styled.span<{ $tier: number; $active: boolean; $delay: n
 
 // ==================== 年度成就页（奖牌墙） ====================
 
-const AchievementsLayout = styled.div`
-  height: 100%;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  padding: 0 16px 24px;
-  box-sizing: border-box;
-`;
+const AchievementsLayout = styled(SlideContent)``;
 
 const AchievementsGrid = styled.div`
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 12px;
   width: 100%;
+  margin-bottom: 24px;
+  @container (max-width: 560px) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  @container (max-width: 360px) { grid-template-columns: minmax(0, 1fr); }
 `;
 
 const MedalCard = styled.div<{ $tier: number; $isDarkMode: boolean; $active: boolean; $delay: number }>`
@@ -291,14 +352,13 @@ const MedalCard = styled.div<{ $tier: number; $isDarkMode: boolean; $active: boo
   flex-direction: column;
   align-items: center;
   gap: 6px;
-  width: calc(33.333% - 8px);
-  min-width: 150px;
+  min-width: 0;
+  overflow-wrap: anywhere;
   padding: 14px 10px;
   border-radius: 16px;
   box-sizing: border-box;
-  background: ${props => props.$isDarkMode ? 'rgba(255, 255, 255, 0.06)' : 'rgba(255, 255, 255, 0.92)'};
-  border: 1px solid ${props => props.$isDarkMode ? 'rgba(255, 255, 255, 0.12)' : `rgba(${THEME_DARK_RGB}, 0.16)`};
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.08);
+  background: var(--card);
+  border: 1px solid var(--border);
   ${props => props.$active && css`
     animation: ${popIn} 0.45s ease ${props.$delay}ms both;
   `}
@@ -307,26 +367,26 @@ const MedalCard = styled.div<{ $tier: number; $isDarkMode: boolean; $active: boo
 const MedalIcon = styled.div<{ $tier: number }>`
   width: 52px;
   height: 52px;
-  border-radius: 50%;
+  border-radius: 14px;
   display: flex;
   align-items: center;
   justify-content: center;
-  color: #fff;
+  color: var(--gold);
   font-size: 20px;
-  background: ${props => TIER_CONFIG[props.$tier - 1].gradient};
-  box-shadow: 0 4px 12px ${props => TIER_CONFIG[props.$tier - 1].glow};
+  background: var(--primary);
+  border: 1px solid ${props => TIER_CONFIG[props.$tier - 1].glow};
 `;
 
 const MedalName = styled.div<{ $isDarkMode: boolean }>`
   font-size: 14px;
   font-weight: 700;
-  color: ${props => props.$isDarkMode ? '#fff' : '#333'};
+  color: var(--ink);
   text-align: center;
 `;
 
 const MedalDesc = styled.div<{ $isDarkMode: boolean }>`
   font-size: 11px;
-  color: ${props => props.$isDarkMode ? '#a59780' : '#8f8170'};
+  color: var(--muted);
   text-align: center;
   line-height: 1.4;
 `;
@@ -336,9 +396,9 @@ const MedalTag = styled.span<{ $tier: number }>`
   border-radius: 10px;
   font-size: 10px;
   font-weight: 600;
-  color: #fff;
-  background: ${props => TIER_CONFIG[props.$tier - 1].gradient};
-  opacity: 0.9;
+  color: var(--ink);
+  background: var(--primary);
+  border: 1px solid ${props => TIER_CONFIG[props.$tier - 1].glow};
 `;
 
 // ==================== 热力图 ====================
@@ -347,8 +407,10 @@ const HeatmapContainer = styled.div<{ $active: boolean }>`
   display: flex;
   flex-direction: column;
   align-items: center;
+  --heat-cell: clamp(6px, calc((100cqi - 144px) / 24), 12px);
   gap: 4px;
   margin: 16px 0;
+  max-width: 100%;
   ${props => props.$active && css`animation: ${fadeInUp} 0.6s ease 0.15s both;`}
 `;
 
@@ -359,8 +421,9 @@ const HeatmapRow = styled.div`
 `;
 
 const HeatmapCell = styled.div<{ $intensity: number; $isDarkMode: boolean }>`
-  width: 12px;
-  height: 12px;
+  width: var(--heat-cell);
+  height: var(--heat-cell);
+  flex-shrink: 0;
   border-radius: 2px;
   background: ${props => {
     const intensity = props.$intensity;
@@ -386,11 +449,12 @@ const HeatmapLabel = styled.div<{ $isDarkMode: boolean }>`
 const HeatmapHourLabels = styled.div`
   display: flex;
   gap: 2px;
-  margin-left: 28px;
+  margin-left: 30px;
 `;
 
 const HeatmapHourLabel = styled.div<{ $isDarkMode: boolean }>`
-  width: 12px;
+  width: var(--heat-cell);
+  flex-shrink: 0;
   font-size: 8px;
   color: ${props => props.$isDarkMode ? '#999' : '#666'};
   text-align: center;
@@ -413,7 +477,15 @@ const HeatmapLegendLabel = styled.span<{ $isDarkMode: boolean }>`
 const ControlsBar = styled.div`
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 6px;
+  padding: 8px 12px;
+  border: 1px solid #ffffff30;
+  border-radius: 40px;
+  background: #302e29;
+  box-shadow: 0 8px 24px #00000020;
+  button:focus-visible { outline: 2px solid #dfb46d; outline-offset: 3px; }
+  @media (max-width: 380px) { gap: 2px; padding: 6px; }
+  @media (prefers-reduced-motion: reduce) { button { transition: none; } }
 `;
 
 const NavButton = styled.button`
@@ -522,7 +594,7 @@ function AnimatedNumber({ value, active, duration = 900 }: { value: number; acti
     return () => cancelAnimationFrame(rafId);
   }, [active, value, duration]);
 
-  return <StatNumber>{displayValue.toLocaleString()}</StatNumber>;
+  return <StatNumber $characters={Math.max(value.toLocaleString().length, 1)}>{displayValue.toLocaleString()}</StatNumber>;
 }
 
 interface AnnualSummarySlidesProps {
@@ -565,7 +637,7 @@ export function AnnualSummarySlides({ data, controlsHost }: AnnualSummarySlidesP
     try {
       const dataUrl = await toPng(currentSlide, {
         pixelRatio: 2,
-        backgroundColor: isDarkMode ? '#2b1e12' : '#fdf6ec',
+        backgroundColor: isDarkMode ? REPORT_BACKGROUND.dark : REPORT_BACKGROUND.light,
         skipFonts: true,
         cacheBust: true,
         filter: (node: HTMLElement) => {
@@ -596,6 +668,26 @@ export function AnnualSummarySlides({ data, controlsHost }: AnnualSummarySlidesP
     );
   };
 
+  const renderHeader = () => (
+    <BrandHeader><span>V2EX / ANNUAL REPORT</span><span>{data.year}</span></BrandHeader>
+  );
+
+  const renderFooter = (index: number) => (
+    <BrandFooter>
+      <span>V2EX STATS · {data.year}</span>
+      <span>{String(index + 1).padStart(2, '0')} / {String(totalSlides).padStart(2, '0')}</span>
+    </BrandFooter>
+  );
+
+  const sectionIntros: Record<string, string> = {
+    login: '每一次相遇，都是这一年的足迹。',
+    reply: '在对话中，留下你的声音。',
+    post: '把想法写下来，与社区分享。',
+    thank: '用感谢，回应值得珍惜的分享。',
+    receivedThank: '你的分享，也收到了温暖的回应。',
+    balance: '回看这一年的铜币往来。',
+  };
+
   const renderStatSlide = (
     index: number,
     slideType: string,
@@ -607,14 +699,17 @@ export function AnnualSummarySlides({ data, controlsHost }: AnnualSummarySlidesP
     return (
       <Slide key={index} $totalSlides={totalSlides} ref={(el) => { slideRefs.current[index] = el; }}>
         <SlideContent>
+          {renderHeader()}
           <SlideTitle $active={active}>
             <SectionIcon>{createElement(icon)}</SectionIcon>
             <Subtitle $isDarkMode={isDarkMode}>{sectionText}</Subtitle>
           </SlideTitle>
+          <SectionIntro>{sectionIntros[slideType]}</SectionIntro>
           <SlideBody>
-            {statBlocks}
+            <StatsGrid>{statBlocks}</StatsGrid>
             {renderAchievementChips(slideType, active)}
           </SlideBody>
+          {renderFooter(index)}
         </SlideContent>
       </Slide>
     );
@@ -684,16 +779,18 @@ export function AnnualSummarySlides({ data, controlsHost }: AnnualSummarySlidesP
         return (
           <Slide key={0} $totalSlides={totalSlides} ref={(el) => { slideRefs.current[0] = el; }}>
             <SlideContent>
-              <SlideBody>
-                <FloatingEmoji $isDarkMode={isDarkMode} style={{ top: '70px', left: '46px' }}>✨</FloatingEmoji>
-                <FloatingEmoji $isDarkMode={isDarkMode} style={{ top: '110px', right: '52px', animationDelay: '1s' }}>🎉</FloatingEmoji>
-                <FloatingEmoji $isDarkMode={isDarkMode} style={{ bottom: '150px', left: '64px', animationDelay: '2s' }}>💬</FloatingEmoji>
-                <FloatingEmoji $isDarkMode={isDarkMode} style={{ bottom: '120px', right: '60px', animationDelay: '3s' }}>🌟</FloatingEmoji>
-                <CoverYear $active={currentIndex === 0}>{data.year}</CoverYear>
-                <CoverTitle $active={currentIndex === 0} $isDarkMode={isDarkMode}>年度总结</CoverTitle>
-                <CoverUser $active={currentIndex === 0} $isDarkMode={isDarkMode}>@{data.username}</CoverUser>
-                <Tagline $active={currentIndex === 0} $isDarkMode={isDarkMode}>感谢你陪伴 V2EX 又一年</Tagline>
-              </SlideBody>
+              {renderHeader()}
+              <CoverLayout>
+                <div>
+                  <SectionIntro>你与社区的这一年</SectionIntro>
+                  <CoverYear $active={currentIndex === 0}>{data.year}</CoverYear>
+                  <CoverTitle $active={currentIndex === 0} $isDarkMode={isDarkMode}>年度总结</CoverTitle>
+                  <CoverUser $active={currentIndex === 0} $isDarkMode={isDarkMode}>@{data.username}</CoverUser>
+                  <Tagline $active={currentIndex === 0} $isDarkMode={isDarkMode}>感谢你陪伴 V2EX 又一年</Tagline>
+                </div>
+                <CoverDecoration aria-hidden="true">V</CoverDecoration>
+              </CoverLayout>
+              {renderFooter(0)}
             </SlideContent>
           </Slide>
         );
@@ -743,6 +840,7 @@ export function AnnualSummarySlides({ data, controlsHost }: AnnualSummarySlidesP
           return (
             <Slide key={7} $totalSlides={totalSlides} ref={(el) => { slideRefs.current[7] = el; }}>
               <SlideContent>
+                {renderHeader()}
                 <SlideTitle $active={active}>
                   <SectionIcon>{createElement(FaFire)}</SectionIcon>
                   <Subtitle $isDarkMode={isDarkMode}>活动热力图</Subtitle>
@@ -752,6 +850,7 @@ export function AnnualSummarySlides({ data, controlsHost }: AnnualSummarySlidesP
                   {renderHeatmap(active)}
                   {renderAchievementChips('heatmap', active)}
                 </SlideBody>
+                {renderFooter(index)}
               </SlideContent>
             </Slide>
           );
@@ -764,10 +863,12 @@ export function AnnualSummarySlides({ data, controlsHost }: AnnualSummarySlidesP
           return (
             <Slide key={index} $totalSlides={totalSlides} ref={(el) => { slideRefs.current[index] = el; }}>
               <AchievementsLayout>
+                {renderHeader()}
                 <SlideTitle $active={active}>
                   <SectionIcon>{createElement(FaTrophy)}</SectionIcon>
                   <Subtitle $isDarkMode={isDarkMode}>年度成就</Subtitle>
                 </SlideTitle>
+                <SectionIntro>每一枚勋章，都有你的故事。</SectionIntro>
                 <AchievementsGrid>
                   {sortedTitles.map((title, i) => {
                     const tier = getTier(title.priority);
@@ -786,6 +887,7 @@ export function AnnualSummarySlides({ data, controlsHost }: AnnualSummarySlidesP
                     );
                   })}
                 </AchievementsGrid>
+                {renderFooter(index)}
               </AchievementsLayout>
             </Slide>
           );
@@ -797,29 +899,26 @@ export function AnnualSummarySlides({ data, controlsHost }: AnnualSummarySlidesP
 
   return (
     <SlidesContainer $isDarkMode={isDarkMode}>
-      <Orb $size={240} $color={`rgba(${THEME_LIGHT_RGB}, 0.28)`} $isDarkMode={isDarkMode} style={{ top: '-80px', left: '-70px' }} />
-      <Orb $size={280} $color={`rgba(${THEME_DARK_RGB}, 0.22)`} $isDarkMode={isDarkMode} style={{ top: '35%', right: '-100px' }} />
-      <Orb $size={200} $color={`rgba(${THEME_LIGHT_RGB}, 0.18)`} $isDarkMode={isDarkMode} style={{ bottom: '-60px', left: '25%' }} />
       <SlideWrapper $currentIndex={currentIndex} $totalSlides={totalSlides}>
         {Array.from({ length: totalSlides }, (_, i) => renderSlide(i))}
       </SlideWrapper>
       {controlsHost && createPortal(
         <ControlsBar>
-          <NavButton onClick={handlePrev} disabled={currentIndex === 0}>
+          <NavButton onClick={handlePrev} disabled={currentIndex === 0} aria-label="上一页">
             <FaChevronLeft />
           </NavButton>
           <PageIndicator>
             {currentIndex + 1} / {totalSlides}
           </PageIndicator>
-          <NavButton onClick={handleNext} disabled={currentIndex === totalSlides - 1}>
+          <NavButton onClick={handleNext} disabled={currentIndex === totalSlides - 1} aria-label="下一页">
             <FaChevronRight />
           </NavButton>
           <ControlsDivider />
-          <ActionButton onClick={handleDownload} title="下载当前页面">
+          <ActionButton onClick={handleDownload} title="下载当前页面" aria-label="下载当前页面">
             <FaDownload />
           </ActionButton>
           {currentIndex === totalSlides - 1 && (
-            <ActionButton onClick={() => setIsPrivacyMode(!isPrivacyMode)} title={isPrivacyMode ? '显示详细数据' : '隐藏详细数据'}>
+            <ActionButton onClick={() => setIsPrivacyMode(!isPrivacyMode)} title={isPrivacyMode ? '显示详细数据' : '隐藏详细数据'} aria-label={isPrivacyMode ? '显示详细数据' : '隐藏详细数据'} aria-pressed={isPrivacyMode}>
               {isPrivacyMode ? <FaEyeSlash /> : <FaEye />}
             </ActionButton>
           )}
