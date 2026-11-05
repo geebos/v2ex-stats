@@ -10,6 +10,7 @@ import { tryInitAnnualSummaryButton } from '@/components/annual-summary-button';
 import { showAnnualSummaryModal } from '@/components/annual-summary-modal';
 import { showAnnualDataInitModal } from '@/components/annual-data-init-modal';
 import { generateAnnualSummary, getNearestYear } from '@/service/summary';
+import { getAnnualSummaryAvatarUrl } from '@/service/summary/avatar';
 import { initNewBalanceRecords } from '@/service/balance/crawler';
 import { getAnnualReportInited, setAnnualReportInited } from '@/service/storage';
 
@@ -107,6 +108,7 @@ export default defineContentScript({
         
         // 生成并展示年度报告
         const summaryData = await generateAnnualSummary(info.username, targetYear);
+        summaryData.avatarUrl = await getAnnualSummaryAvatarUrl(info.username);
         showAnnualSummaryModal(summaryData);
       } catch (error) {
         console.error('生成年终总结失败:', error);

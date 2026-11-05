@@ -62,6 +62,20 @@ function nextButton() {
 }
 
 describe('年度总结视觉改版的功能回归', () => {
+  it('封面使用真实头像，加载失败回退 V，缺失 URL 时不渲染破图', async () => {
+    const data = makeData();
+    data.avatarUrl = 'https://cdn.example.com/avatar.png';
+    await render(data);
+    const image = container.querySelector('img');
+    expect(image?.getAttribute('src')).toBe(data.avatarUrl);
+    expect(image?.getAttribute('alt')).toBe(`${data.username} 的头像`);
+    await act(async () => image?.dispatchEvent(new Event('error')));
+    expect(container.querySelector('img')).toBeNull();
+    expect(container.textContent).toContain('V');
+    await render(makeData());
+    expect(container.querySelector('img')).toBeNull();
+  });
+
   it('无活动数据保留 8 页、封面用户名和零值统计，控件不进入报告', async () => {
     await render(makeData());
     expect(controls.textContent).toContain('1 / 8');

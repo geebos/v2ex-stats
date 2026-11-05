@@ -23,6 +23,7 @@ import { getIsDarkMode } from '@/service/utils';
 
 const REPORT_ACTION_RGB = '121, 96, 57';
 const REPORT_BACKGROUND = { light: '#fcfaf5', dark: '#201f1c' };
+const AVATAR_EXPORT_PLACEHOLDER = `data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="140" height="140"><rect width="140" height="140" fill="#e7dfd1"/><text x="70" y="92" text-anchor="middle" font-family="Georgia,serif" font-size="64" fill="#a56d26">V</text></svg>')}`;
 
 // ==================== 成就（称号）展示配置 ====================
 
@@ -287,7 +288,15 @@ const CoverLayout = styled(SlideBody)`
   align-items: center;
   justify-content: space-between;
   gap: 32px;
+  padding-right: 56px;
   > div { min-width: 0; }
+  @container (max-width: 520px) {
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 28px;
+    padding: 32px 0;
+  }
 `;
 
 const CoverDecoration = styled.span`
@@ -302,8 +311,32 @@ const CoverDecoration = styled.span`
   color: var(--gold);
   font-family: Georgia, serif;
   font-size: 64px;
-  @container (max-width: 520px) { display: none; }
+  overflow: hidden;
+  @container (max-width: 520px) {
+    width: 88px;
+    height: 88px;
+    font-size: 40px;
+    align-self: center;
+  }
 `;
+
+const CoverAvatar = styled.img`
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+`;
+
+function CoverIdentity({ avatarUrl, username }: { avatarUrl?: string; username: string }) {
+  const [failedUrl, setFailedUrl] = useState<string>();
+  return (
+    <CoverDecoration>
+      {avatarUrl && failedUrl !== avatarUrl ? (
+        <CoverAvatar src={avatarUrl} alt={`${username} 的头像`} onError={() => setFailedUrl(avatarUrl)} />
+      ) : <span aria-hidden="true">V</span>}
+    </CoverDecoration>
+  );
+}
 
 // ==================== 成就章（统计页底部） ====================
 
@@ -638,6 +671,7 @@ export function AnnualSummarySlides({ data, controlsHost }: AnnualSummarySlidesP
     try {
       const dataUrl = await toPng(currentSlide, {
         pixelRatio: 2,
+        imagePlaceholder: AVATAR_EXPORT_PLACEHOLDER,
         backgroundColor: isDarkMode ? REPORT_BACKGROUND.dark : REPORT_BACKGROUND.light,
         skipFonts: true,
         cacheBust: true,
@@ -789,7 +823,7 @@ export function AnnualSummarySlides({ data, controlsHost }: AnnualSummarySlidesP
                   <CoverUser $active={currentIndex === 0} $isDarkMode={isDarkMode}>@{data.username}</CoverUser>
                   <Tagline $active={currentIndex === 0} $isDarkMode={isDarkMode}>感谢你陪伴 V2EX 又一年</Tagline>
                 </div>
-                <CoverDecoration aria-hidden="true">V</CoverDecoration>
+                <CoverIdentity avatarUrl={data.avatarUrl} username={data.username} />
               </CoverLayout>
               {renderFooter(0)}
             </SlideContent>

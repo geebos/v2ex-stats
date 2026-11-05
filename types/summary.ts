@@ -78,6 +78,7 @@ export interface Title {
 
 export interface AnnualSummaryData {
   username: string;
+  avatarUrl?: string;
   year: number;
   startDate: number;
   endDate: number;
