@@ -243,7 +243,17 @@ const StatLabel = styled.div<{ $isDarkMode: boolean; $active?: boolean; $delay?:
 
 // ==================== 封面 ====================
 
+const CoverYearTitleLine = styled.div`
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: baseline;
+  width: 100%;
+  margin-bottom: 14px;
+`;
+
 const CoverYear = styled.div<{ $active: boolean }>`
+  grid-column: 2;
+  justify-self: center;
   font-size: clamp(64px, 14cqi, 96px);
   font-weight: 800;
   letter-spacing: -5px;
@@ -251,14 +261,32 @@ const CoverYear = styled.div<{ $active: boolean }>`
   margin: 0;
   color: var(--gold);
   ${props => props.$active && css`animation: ${fadeInUp} 0.6s ease 0.2s both;`}
+  @container (max-width: 520px) {
+    font-size: 54px;
+    letter-spacing: -3px;
+  }
 `;
 
 const CoverTitle = styled.h1<{ $isDarkMode: boolean; $active: boolean }>`
-  font-size: 27px;
-  font-weight: 700;
-  margin: 12px 0 14px;
+  grid-column: 3;
+  justify-self: start;
+  margin: 0 0 0 10px;
   color: var(--ink);
+  font-size: clamp(16px, 5cqi, 27px);
+  font-weight: 700;
+  line-height: 1;
+  white-space: nowrap;
   ${props => props.$active && css`animation: ${fadeInUp} 0.6s ease 0.35s both;`}
+`;
+
+const CoverIdentityLine = styled.div`
+  display: flex;
+  justify-content: center;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  max-width: 100%;
+  margin-bottom: 22px;
 `;
 
 const CoverUser = styled.div<{ $isDarkMode: boolean; $active: boolean }>`
@@ -268,7 +296,6 @@ const CoverUser = styled.div<{ $isDarkMode: boolean; $active: boolean }>`
   font-weight: 700;
   line-height: 1.4;
   color: var(--ink);
-  margin-bottom: 2px;
   ${props => props.$active && css`animation: ${fadeInUp} 0.6s ease 0.05s both;`}
 `;
 
@@ -276,7 +303,6 @@ const Tagline = styled.div<{ $isDarkMode: boolean; $active: boolean }>`
   font-size: 13px;
   color: var(--muted);
   line-height: 1.7;
-  margin-bottom: 22px;
   ${props => props.$active && css`animation: ${fadeInUp} 0.6s ease 0.15s both;`}
 `;
 
@@ -292,6 +318,7 @@ const CoverIdentityContent = styled.div`
   display: flex;
   flex-direction: column;
   align-items: center;
+  width: 100%;
   min-width: 0;
 `;
 
@@ -813,10 +840,14 @@ export function AnnualSummarySlides({ data, controlsHost }: AnnualSummarySlidesP
               <CoverLayout>
                 <CoverIdentity avatarUrl={data.avatarUrl} username={data.username} />
                 <CoverIdentityContent>
-                  <CoverUser $active={currentIndex === 0} $isDarkMode={isDarkMode}>@{data.username}</CoverUser>
-                  <Tagline $active={currentIndex === 0} $isDarkMode={isDarkMode}>感谢你陪伴 V2EX 又一年</Tagline>
-                  <CoverYear $active={currentIndex === 0}>{data.year}</CoverYear>
-                  <CoverTitle $active={currentIndex === 0} $isDarkMode={isDarkMode}>年度总结</CoverTitle>
+                  <CoverIdentityLine>
+                    <CoverUser $active={currentIndex === 0} $isDarkMode={isDarkMode}>@{data.username}</CoverUser>
+                    <Tagline $active={currentIndex === 0} $isDarkMode={isDarkMode}>感谢你陪伴 V2EX 又一年</Tagline>
+                  </CoverIdentityLine>
+                  <CoverYearTitleLine>
+                    <CoverYear $active={currentIndex === 0}>{data.year}</CoverYear>
+                    <CoverTitle $active={currentIndex === 0} $isDarkMode={isDarkMode}>年度总结</CoverTitle>
+                  </CoverYearTitleLine>
                 </CoverIdentityContent>
               </CoverLayout>
               {renderFooter(0)}
