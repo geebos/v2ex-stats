@@ -20,17 +20,18 @@ import type { IconType } from 'react-icons';
 import { toPng } from 'html-to-image';
 import type { AnnualSummaryData, Title } from '@/types/summary';
 import { getIsDarkMode } from '@/service/utils';
-const THEME_DARK_RGB = '121, 96, 57';
+
+const REPORT_ACTION_RGB = '121, 96, 57';
 const REPORT_BACKGROUND = { light: '#fcfaf5', dark: '#201f1c' };
 
 // ==================== 成就（称号）展示配置 ====================
 
 // 稀有度配置：按 priority(1-4) 映射为 青铜/白银/黄金/钻石
 const TIER_CONFIG = [
-  { label: '青铜', gradient: 'linear-gradient(135deg, #a47148 0%, #d9a05b 100%)', glow: 'rgba(169, 113, 72, 0.35)' },
-  { label: '白银', gradient: 'linear-gradient(135deg, #8e9eab 0%, #c7d3da 100%)', glow: 'rgba(142, 158, 171, 0.35)' },
-  { label: '黄金', gradient: 'linear-gradient(135deg, #e6a700 0%, #ffd966 100%)', glow: 'rgba(230, 167, 0, 0.4)' },
-  { label: '钻石', gradient: 'linear-gradient(135deg, #10b981 0%, #059669 100%)', glow: 'rgba(16, 185, 129, 0.4)' },
+  { label: '青铜', glow: 'rgba(169, 113, 72, 0.35)' },
+  { label: '白银', glow: 'rgba(142, 158, 171, 0.35)' },
+  { label: '黄金', glow: 'rgba(230, 167, 0, 0.4)' },
+  { label: '钻石', glow: 'rgba(16, 185, 129, 0.4)' },
 ];
 
 const CATEGORY_META: Record<Title['category'], { icon: IconType; label: string }> = {
@@ -530,7 +531,7 @@ const ActionButton = styled.button`
   width: 36px;
   height: 36px;
   border: none;
-  background: rgba(${THEME_DARK_RGB}, 0.9);
+  background: rgba(${REPORT_ACTION_RGB}, 0.9);
   color: white;
   border-radius: 50%;
   cursor: pointer;
@@ -540,7 +541,7 @@ const ActionButton = styled.button`
   transition: background 0.2s;
 
   &:hover {
-    background: rgba(${THEME_DARK_RGB}, 1);
+    background: rgba(${REPORT_ACTION_RGB}, 1);
   }
 `;
 
